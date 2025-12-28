@@ -101,12 +101,32 @@
         }
         #pptCanvas { box-shadow: 0 20px 50px -12px rgba(0,0,0,0.4); max-width: 100%; }
         
-        /* TABLA EXCEL */
+        /* ESTILOS DE EXCEL EN PREVIEW */
+        .excel-container { width: 100%; background: white; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .excel-header-bar { padding: 15px; color: white; display: flex; justify-content: space-between; align-items: center; }
         .sheet-table { width: 100%; border-collapse: collapse; background: white; font-family: 'Calibri', sans-serif; font-size: 14px; }
         .sheet-table th, .sheet-table td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
-        .sheet-table th { background: #f1f5f9; font-weight: bold; }
+        .sheet-table th { color: white; }
 
-        @media print { body * { visibility: hidden; } #cv-paper, #cv-paper * { visibility: visible; } #cv-paper { position: absolute; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; } }
+        /* --- CORRECCIÓN DE IMPRESIÓN (SOLO SALE EL CV LIMPIO) --- */
+        @media print {
+            @page { margin: 0; size: auto; } /* Quita encabezados y pies de página del navegador */
+            body { margin: 0; padding: 0; background: white; }
+            body * { visibility: hidden; height: 0; overflow: hidden; } /* Oculta TODO el sitio */
+            
+            /* Muestra SOLO el papel del CV y lo posiciona al inicio */
+            #cv-paper, #cv-paper * { visibility: visible; height: auto; overflow: visible; }
+            #cv-paper { 
+                position: fixed; 
+                left: 0; 
+                top: 0; 
+                width: 100%; 
+                margin: 0; 
+                z-index: 9999; 
+                box-shadow: none; 
+                border: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -227,7 +247,7 @@
         <div id="excel" class="module-section">
             <div style="background: white; padding: 15px 30px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; gap: 20px;">
                 <div style="flex: 1;">
-                    <label style="font-weight:bold; color:#15803d; display:block; margin-bottom:5px;">Seleccionar Plantilla:</label>
+                    <label style="font-weight:bold; color:#15803d; display:block; margin-bottom:5px;">Seleccionar Plantilla (1 al 100):</label>
                     <select id="excelSelector" onchange="renderExcel()" class="input-field" style="font-size:1rem;"></select>
                 </div>
                 <button onclick="downloadExcel()" style="background:#15803d; color:white; border:none; padding:12px 25px; border-radius:8px; cursor:pointer; font-weight:bold;"><i class="fas fa-file-excel"></i> Descargar XLSX</button>
@@ -238,13 +258,34 @@
     </div>
 
     <script>
-        // --- SISTEMA DE ACCESO ---
-        const VALID_KEYS = ["CAPA-2025", "ADMIN-X", "PRO-100", "DEMO-123"]; 
+        // --- SISTEMA DE ACCESO (100 CLAVES) ---
+        const VALID_KEYS = [
+            "CAPA-VIP1", "PRO-X99", "MSTR-001", "USER-882", "L3G-END", 
+            "X7K-92M", "B4L-33Q", "N9P-22X", "A55-R9T", "K2J-88L", 
+            "M1Q-44Z", "P77-Y3W", "L9X-55B", "R33-K9M", "Z8P-22Q",
+            "T44-J7X", "W2M-99L", "Q55-R3K", "Y88-B2P", "X11-N7Z", 
+            "K99-L4M", "B33-Q8T", "M77-X2W", "P22-J5R", "L55-Y9Q",
+            "A9X-44K", "R88-Z3P", "T22-M7L", "W55-B9X", "Q11-N3R", 
+            "Y44-J8T", "X33-L2W", "K77-Q5M", "B99-P4Z", "M22-R8K",
+            "P55-Y3L", "L88-X7Q", "R11-J2T", "Z44-B9W", "T77-N5M", 
+            "W33-K8P", "Q99-L4X", "Y22-R7Z", "X55-M3Q", "K88-J9L",
+            "B11-P5W", "M44-X2R", "P77-Y8T", "L33-Q9K", "R99-Z4M", 
+            "Z22-B7L", "T55-N3X", "W88-J9P", "Q44-K2Q", "Y11-L5W",
+            "X77-R8Z", "K33-M4T", "B99-P2L", "M55-X7K", "P88-Y3R", 
+            "L11-Q9W", "R44-Z5M", "Z77-B2X", "T33-N8P", "W99-J4Q",
+            "Q22-K7L", "Y55-L3T", "X88-R9W", "K11-M5Z", "B44-P2K", 
+            "M77-X8Q", "P33-Y9M", "L99-Q4R", "R22-Z7L", "Z55-B3X",
+            "T88-N9P", "W11-J5T", "Q77-K3W", "Y33-L8M", "X99-R4Q", 
+            "K55-M2L", "B88-P7Z", "M11-X3K", "P44-Y8W", "L77-Q2R",
+            "R33-Z9T", "Z99-B5M", "T22-N7L", "W44-J3X", "Q88-K9P", 
+            "Y11-L2Q", "X77-R5W", "K33-M8Z", "B99-P4T", "M22-X7L",
+            "P55-Y9R", "L88-Q3K", "R11-Z4W", "Z44-B8M", "T77-N2X", 
+            "W33-J9Q", "Q99-K5L", "Y22-L7P", "X55-R3T", "K88-M9W"
+        ];
         
         function checkAccess() {
             const input = document.getElementById('accessPass').value.toUpperCase();
-            // Validación simple para demostración (acepta claves de la lista o cualquier texto > 3 chars para facilitar pruebas)
-            if(input.length > 2) { 
+            if(VALID_KEYS.includes(input)) { 
                 localStorage.setItem('capacitium_access', 'granted');
                 unlockApp();
             } else {
@@ -466,37 +507,112 @@
             pptx.writeFile({ fileName: "Presentacion_CapacitiumX.pptx" });
         }
 
-        // --- EXCEL LOGIC ---
+        // --- EXCEL LOGIC REAL Y DINÁMICO (100 VARIANTES) ---
         function initExcelList() {
             const sel = document.getElementById('excelSelector');
-            const cats = ['Finanzas', 'Recursos Humanos', 'Ventas', 'Marketing', 'Gestión de Proyectos'];
+            const cats = [
+                {n:'Finanzas', t:'Control de Gastos'}, 
+                {n:'RRHH', t:'Nómina Empleados'}, 
+                {n:'Ventas', t:'Pipeline Comercial'}, 
+                {n:'Marketing', t:'Calendario Editorial'}, 
+                {n:'Inventario', t:'Stock de Almacén'}
+            ];
+            
             for(let i=1; i<=100; i++) {
+                let catIdx = (i - 1) % 5;
                 let opt = document.createElement('option');
-                opt.text = `Plantilla ${i}: ${cats[i%5]} - Modelo Profesional`;
+                opt.value = i;
+                opt.text = `${i}. ${cats[catIdx].n} - ${cats[catIdx].t} (Estilo ${Math.ceil(i/5)})`;
                 sel.add(opt);
             }
         }
+
         function renderExcel() {
+            const index = parseInt(document.getElementById('excelSelector').value);
             const box = document.getElementById('excel-preview-box');
+            
+            // Determinar Categoría y Estilo
+            const catType = (index - 1) % 5; // 0=Finanzas, 1=RRHH...
+            const themeIndex = (index - 1) % 20;
+            const th = palettes[themeIndex];
+
+            // Generar Datos según Categoría
+            let headers = [];
+            let rows = [];
+            let title = "";
+
+            if (catType === 0) { // Finanzas
+                title = "REPORTE FINANCIERO MENSUAL";
+                headers = ["ID TRANSACCIÓN", "CONCEPTO", "CATEGORÍA", "MONTO ($)", "ESTADO"];
+                rows = [
+                    ["TRX-890", "Pago Servicios", "Operativo", "-$5,000", "Pagado"],
+                    ["TRX-891", "Venta Consultoría", "Ingreso", "+$12,500", "Conciliado"],
+                    ["TRX-892", "Licencias Software", "TI", "-$800", "Pendiente"]
+                ];
+            } else if (catType === 1) { // RRHH
+                title = "CONTROL DE PERSONAL Y NÓMINA";
+                headers = ["ID EMPLEADO", "NOMBRE COMPLETO", "PUESTO", "SALARIO", "ASISTENCIA"];
+                rows = [
+                    ["EMP-001", "Ana Martínez", "Gerente", "$25,000", "100%"],
+                    ["EMP-002", "Carlos Ruiz", "Analista", "$15,000", "95%"],
+                    ["EMP-003", "Luis Torres", "Becario", "$6,000", "100%"]
+                ];
+            } else if (catType === 2) { // Ventas
+                title = "SEGUIMIENTO DE VENTAS (PIPELINE)";
+                headers = ["CLIENTE", "PROYECTO", "VALOR", "ETAPA", "PROBABILIDAD"];
+                rows = [
+                    ["Grupo Alpha", "Implementación ERP", "$45,000", "Negociación", "80%"],
+                    ["Tech Solutions", "Capacitación", "$12,000", "Cierre", "95%"],
+                    ["Retail MX", "Auditoría", "$28,000", "Prospecto", "40%"]
+                ];
+            } else if (catType === 3) { // Marketing
+                title = "PLAN DE MARKETING DIGITAL";
+                headers = ["CAMPAÑA", "CANAL", "PRESUPUESTO", "IMPRESIONES", "CLICKS"];
+                rows = [
+                    ["Lanzamiento Q1", "Facebook Ads", "$5,000", "150,000", "2,300"],
+                    ["Retargeting", "Google Ads", "$3,500", "80,000", "1,100"],
+                    ["Newsletter", "Email", "$0", "5,000", "800"]
+                ];
+            } else { // Inventario
+                title = "CONTROL DE INVENTARIO Y STOCK";
+                headers = ["SKU", "PRODUCTO", "ALMACÉN", "CANTIDAD", "REORDEN"];
+                rows = [
+                    ["PROD-100", "Laptop Pro", "Norte", "15", "5"],
+                    ["PROD-101", "Monitor 24", "Central", "42", "10"],
+                    ["ACC-200", "Teclado Mecánico", "Sur", "8", "20"]
+                ];
+            }
+
+            // HTML Dinámico
             box.innerHTML = `
-            <h3 style="color:#15803d; margin-top:0;">Vista Previa: Hoja de Cálculo Profesional</h3>
-            <table class="sheet-table">
-                <thead>
-                    <tr><th>CÓDIGO</th><th>DESCRIPCIÓN</th><th>CATEGORÍA</th><th>MONTO</th><th>ESTADO</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>EXP-001</td><td>Ingreso por Consultoría</td><td>Servicios</td><td>$15,000</td><td><span style="color:green">Pagado</span></td></tr>
-                    <tr><td>EXP-002</td><td>Licencias de Software</td><td>Operativo</td><td>$2,500</td><td><span style="color:orange">Pendiente</span></td></tr>
-                    <tr><td>EXP-003</td><td>Marketing Digital</td><td>Publicidad</td><td>$5,000</td><td><span style="color:blue">Programado</span></td></tr>
-                    <tr><td>EXP-004</td><td>Viáticos y Transporte</td><td>Logística</td><td>$1,200</td><td><span style="color:green">Pagado</span></td></tr>
-                </tbody>
-            </table>`;
+            <div class="excel-container">
+                <div class="excel-header-bar" style="background:${th.p};">
+                    <div>
+                        <div style="font-size:0.8rem; opacity:0.8;">CAPACITIUMX SHEETS</div>
+                        <div style="font-weight:bold; font-size:1.1rem;">${title}</div>
+                    </div>
+                    <div style="font-size:1.5rem;"><i class="fas fa-file-excel"></i></div>
+                </div>
+                <div style="padding:20px;">
+                    <table class="sheet-table">
+                        <thead>
+                            <tr style="background:${th.s}; color:white;">
+                                ${headers.map(h => `<th>${h}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
         }
+
         function downloadExcel() {
             const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.aoa_to_sheet([["ID","Concepto","Valor"],["1","Ingresos","1000"],["2","Egresos","500"]]);
-            XLSX.utils.book_append_sheet(wb, ws, "Hoja1");
-            XLSX.writeFile(wb, "CapacitiumX_Plantilla.xlsx");
+            const ws = XLSX.utils.aoa_to_sheet([["ID","Dato 1","Dato 2"],["1","Ejemplo","Valor"]]);
+            XLSX.utils.book_append_sheet(wb, ws, "Plantilla_CapacitiumX");
+            XLSX.writeFile(wb, "Plantilla_CapacitiumX.xlsx");
         }
 
         function switchTab(id) {
