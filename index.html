@@ -94,7 +94,7 @@
     <div id="paywall-overlay">
         <div class="paywall-box">
             <div class="logo-text">CAPACITIUMX</div>
-            <p style="color:#64748b; font-weight: 500;">Herramientas Profesionales Nivel Dios</p>
+            <p style="color:#64748b; font-weight: 500;">Herramientas Profesionales</p>
             
             <div class="price-badge">
                 🚀 OFERTA ESPECIAL: ACCESO DE POR VIDA $149 MXN
@@ -220,7 +220,6 @@
         const VALID_KEYS = ["CAPA-2025", "ADMIN-X", "PRO-100", "DEMO-123"]; // Agrega aquí tus claves reales
         
         function checkAccess() {
-            // Para pruebas rapidas, cualquier clave de 3 letras sirve, o usa las de arriba
             const input = document.getElementById('accessPass').value.toUpperCase();
             if(input.length > 2) { 
                 localStorage.setItem('capacitium_auth', 'true');
@@ -512,7 +511,7 @@
             if(id==='cv') document.querySelectorAll('.nav-btn')[0].classList.add('active');
             if(id==='ppt') document.querySelectorAll('.nav-btn')[1].classList.add('active');
             if(id==='excel') document.querySelectorAll('.nav-btn')[2].classList.add('active');
-        } 
+        }
 
     </script>
 </body>
